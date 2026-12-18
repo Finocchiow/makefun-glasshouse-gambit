@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glasshouse Gambit — Sun, Rain, Root &amp; Bee</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#17352b;--cream:#fff7df;--paper:#f7ead0;--gold:#d9a441;--sun:#e8871e;--rain:#2477a8;--root:#4d7c3a;--bee:#c49a12;--red:#b3402e}
+html,body{height:100%;background:#0b241d;font-family:Verdana,Geneva,sans-serif;color:var(--ink);overflow:hidden}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(900px 500px at 50% -10%,#2d6a55,#0b241d 70%)}
+#stage{position:relative;width:1280px;height:720px;flex:none;transform-origin:center center;overflow:hidden;border-radius:18px;box-shadow:0 30px 80px #000c,inset 0 0 0 2px #d9a44166;
+background:
+ radial-gradient(700px 340px at 50% -80px,#ffe9a855,transparent 65%),
+ radial-gradient(500px 300px at 8% 110%,#3f8f5f55,transparent 70%),
+ radial-gradient(500px 300px at 92% 110%,#2477a844,transparent 70%),
+ linear-gradient(180deg,#174737 0%,#123a2e 42%,#0e2f26 100%)}
+/* glasshouse arches */
+#stage:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+background:
+ repeating-linear-gradient(90deg,transparent 0 158px,#ffffff14 158px 161px,transparent 161px 320px),
+ radial-gradient(ellipse 640px 300px at 50% -40px,transparent 58%,#ffffff18 59%,transparent 61%),
+ radial-gradient(ellipse 520px 240px at 50% -40px,transparent 58%,#ffffff12 59%,transparent 61%)}
+#petals{position:absolute;inset:0;pointer-events:none}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+/* ---------- top bar ---------- */
+#topbar{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:14px;padding:8px 18px;z-index:5}
+.portrait{display:flex;align-items:center;gap:10px;background:#0a2a20cc;border:2px solid var(--gold);border-radius:14px;padding:5px 14px 5px 6px;color:var(--cream);min-width:252px}
+.face{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#ffe9b0,#c98a3a);border:2px solid #fff3}
+.face.keeper{background:radial-gradient(circle at 35% 30%,#cfe8d8,#3f7d5c)}
+.who b{font-family:Georgia,serif;font-size:17px;letter-spacing:.4px;display:block}
+.who span{font-size:10.5px;opacity:.85;letter-spacing:1.2px;text-transform:uppercase}
+.life{margin-left:auto;text-align:center}
+.life b{font-size:24px;color:#ffd873}
+.life span{display:block;font-size:9px;letter-spacing:1.4px;opacity:.85}
+.armor{font-size:12px;color:#bfe3ff;font-weight:bold}
+#oppHand{flex:1;display:flex;justify-content:center;align-items:center;gap:0;height:56px}
+.cardback{width:40px;height:54px;margin:0 -7px;border-radius:6px;border:2px solid #e8cf8f;background:repeating-linear-gradient(45deg,#1d5c44 0 6px,#174737 6px 12px);box-shadow:0 4px 10px #0008;display:grid;place-items:center;color:#ffe9a8;font-size:17px;transform:rotate(var(--r,0deg))}
+#tell{background:#fff7df;border:2px solid var(--gold);border-radius:14px;padding:7px 13px;max-width:330px;box-shadow:0 6px 16px #0007}
+#tell b{font-size:11px;letter-spacing:1.3px;color:#8a5a12}
+#tell p{font-size:13.5px;line-height:1.25}
+#tell .suitTag{display:inline-block;padding:1px 8px;border-radius:99px;color:#fff;font-weight:bold;font-size:12px}
+/* ---------- board ---------- */
+#board{position:absolute;left:26px;right:26px;top:72px;height:336px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;z-index:3}
+.lane{position:relative;border:2px solid #ffffff2b;border-radius:18px;background:linear-gradient(180deg,#ffffff10,#00000026);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:26px 8px 12px}
+.lane:before{content:attr(data-lane);position:absolute;top:6px;left:0;right:0;text-align:center;font-size:10.5px;letter-spacing:2.6px;color:#ffe9a8aa;font-weight:bold}
+.lane .vs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#0a2a20;border:2px solid var(--gold);color:#ffd873;display:grid;place-items:center;font-family:Georgia,serif;font-style:italic;font-size:14px;z-index:2}
+.slot{width:196px;height:132px;border-radius:14px;border:2px dashed #ffffff30;display:grid;place-items:center;color:#ffffff55;font-size:12px;letter-spacing:1px;text-align:center;padding:6px}
+.slot.targetable{border-color:#ffd873;color:#ffd873;background:#ffd87322;animation:pulse 1s infinite alternate;cursor:pointer}
+@keyframes pulse{from{box-shadow:0 0 0 0 #ffd87300}to{box-shadow:0 0 22px 2px #ffd87366}}
+.creature{position:relative;width:196px;height:132px;border-radius:14px;padding:9px 11px;background:linear-gradient(160deg,var(--cream),var(--paper));border:3px solid var(--sc,#999);box-shadow:0 10px 22px #0009;cursor:pointer;transition:transform .15s}
+.creature:hover{transform:translateY(-3px)}
+.creature.enemy{filter:saturate(.92)}
+.creature.ready{box-shadow:0 0 0 3px #ffd873,0 10px 22px #0009}
+.creature.selected{outline:4px solid #fff;transform:translateY(-6px) scale(1.04)}
+.creature.targetable{outline:4px solid #ff7a5c;animation:pulse .7s infinite alternate}
+.creature .art{font-size:40px;line-height:1;text-align:center;filter:drop-shadow(0 3px 3px #0004)}
+.creature h4{font-family:Georgia,serif;font-size:15.5px;text-align:center;line-height:1.1;margin-top:2px}
+.creature .kw{text-align:center;font-size:10px;letter-spacing:.6px;color:#6b5636;text-transform:uppercase;font-weight:bold;margin-top:2px}
+.stats{position:absolute;left:8px;right:8px;bottom:7px;display:flex;justify-content:space-between;align-items:center}
+.atk,.hp{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:bold;font-size:18px;color:#fff;border:2px solid #fff;box-shadow:0 3px 8px #0007}
+.atk{background:var(--red)}.hp{background:var(--root)}
+.hp.hurt{background:#8a5a12}
+.suitTag{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-weight:bold;font-size:11px;letter-spacing:.8px}
+.suit-sun{background:var(--sun)}.suit-rain{background:var(--rain)}.suit-root{background:var(--root)}.suit-bee{background:var(--bee)}
+/* ---------- bottom ---------- */
+#bottom{position:absolute;left:0;right:0;bottom:0;height:300px;z-index:4;display:flex;align-items:flex-end;padding:0 18px 14px;gap:12px}
+#playerPanel{display:flex;flex-direction:column;gap:9px;width:252px}
+#playerPanel .portrait{min-width:0}
+#log{background:#0a2a20b8;border:1.5px solid #ffffff2e;border-radius:12px;color:#e9f2df;font-size:11.5px;line-height:1.45;padding:8px 11px;height:104px;overflow:hidden}
+#log b{color:#ffd873}
+#hand{flex:1;display:flex;justify-content:center;align-items:flex-end;height:286px;padding-bottom:2px}
+.card{position:relative;width:158px;height:228px;margin:0 -13px;border-radius:16px;padding:10px 11px;background:linear-gradient(165deg,#fffdf2,var(--paper) 75%);border:3px solid var(--sc,#999);box-shadow:0 14px 28px #000a;cursor:pointer;transform:rotate(var(--r,0deg)) translateY(var(--y,0px));transition:transform .16s,box-shadow .16s;flex:none}
+.card:hover{transform:rotate(0deg) translateY(-26px) scale(1.07);z-index:9;box-shadow:0 24px 40px #000c}
+.card.selected{transform:rotate(0deg) translateY(-34px) scale(1.09);outline:4px solid #ffd873;z-index:10}
+.card.unaffordable{filter:grayscale(.55) brightness(.82)}
+.card .cost{position:absolute;top:-11px;left:-11px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9fd8ff,#2477a8);border:3px solid #fff;color:#fff;font-weight:bold;font-size:20px;display:grid;place-items:center;box-shadow:0 4px 10px #0008;z-index:2}
+.card .art{height:74px;border-radius:11px;display:grid;place-items:center;font-size:52px;background:linear-gradient(160deg,var(--sc2,#ddd),#fff8);border:1.5px solid #0002}
+.card h3{font-family:Georgia,serif;font-size:16.5px;line-height:1.12;margin:7px 0 4px;min-height:37px}
+.card .text{font-size:11.8px;line-height:1.35;color:#43513f;min-height:48px}
+.card .foot{position:absolute;left:10px;right:10px;bottom:9px;display:flex;justify-content:space-between;align-items:center}
+.card .pips{font-weight:bold;font-size:15px}.card .pips .a{color:var(--red)}.card .pips .h{color:var(--root)}
+.card .key{position:absolute;top:7px;right:9px;font-size:10px;background:#17352b;color:#ffe9a8;border-radius:5px;padding:1px 6px;font-weight:bold}
+#controls{width:206px;display:flex;flex-direction:column;gap:9px;align-items:stretch}
+#sap{background:#0a2a20cc;border:2px solid #2477a8;border-radius:14px;color:#dff2ff;text-align:center;padding:8px 6px}
+#sap b{font-size:23px;color:#9fd8ff}
+#sap span{display:block;font-size:9.5px;letter-spacing:1.6px}
+#sap .drops{font-size:15px;letter-spacing:2px;color:#9fd8ff}
+#bloom{background:#fff7df;border:2px dashed var(--gold);border-radius:12px;padding:7px 10px;font-size:11.5px;line-height:1.35;text-align:center}
+#endTurn{background:linear-gradient(180deg,#f2c14e,#d9932a);border:3px solid #fff3;border-radius:16px;padding:15px 8px;font-size:19px;font-weight:bold;color:#4a2f05;box-shadow:0 10px 24px #0009;letter-spacing:.4px}
+#endTurn:hover{filter:brightness(1.08)} #endTurn:disabled{filter:grayscale(.7);cursor:wait}
+#hint{color:#ffe9a8;font-size:11px;text-align:center;line-height:1.4;text-shadow:0 1px 3px #000}
+#banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);z-index:20;background:#0a2a20e6;border:2.5px solid var(--gold);color:var(--cream);font-family:Georgia,serif;font-size:40px;padding:16px 46px;border-radius:18px;opacity:0;pointer-events:none;transition:all .25s;box-shadow:0 20px 50px #000c;text-align:center}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.floater{position:absolute;z-index:30;font-weight:bold;font-size:30px;color:#ff8a6b;text-shadow:0 2px 0 #5c1508,0 4px 12px #000;pointer-events:none;animation:floatUp 1.1s forwards}
+.floater.heal{color:#9fe8a8;text-shadow:0 2px 0 #14532d,0 4px 12px #000}
+@keyframes floatUp{to{transform:translateY(-64px);opacity:0}}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+/* ---------- overlays ---------- */
+.overlay{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(800px 460px at 50% 30%,#2d6a55cc,#081f18e8);text-align:center;padding:30px}
+.panel{max-width:880px}
+.kicker{letter-spacing:4px;color:#ffd873;font-size:13px;font-weight:bold}
+h1.title{font-family:Georgia,serif;font-size:88px;line-height:.98;color:var(--cream);text-shadow:0 6px 0 #0a2a20,0 16px 44px #000;margin:10px 0 4px}
+h1.title em{color:#ffd873;font-style:italic}
+.tagline{color:#e9f2df;font-size:19px;line-height:1.45;max-width:700px;margin:10px auto}
+.suitsRow{display:flex;gap:12px;justify-content:center;margin:20px 0 6px}
+.suitCard{width:168px;background:linear-gradient(165deg,#fffdf2,var(--paper));border:3px solid var(--sc);border-radius:15px;padding:13px 10px;box-shadow:0 14px 28px #0009;transform:rotate(var(--r))}
+.suitCard .art{font-size:44px}.suitCard h3{font-family:Georgia,serif;font-size:18px;margin:4px 0}
+.suitCard p{font-size:11.5px;line-height:1.4;color:#43513f}
+.bigBtn{background:linear-gradient(180deg,#f2c14e,#d9932a);border:3px solid #fff5;border-radius:18px;padding:17px 52px;font-size:24px;font-weight:bold;color:#4a2f05;box-shadow:0 14px 34px #000b;margin:18px 6px 0}
+.bigBtn:hover{filter:brightness(1.09);transform:translateY(-2px)}
+.ghostBtn{background:#ffffff14;border:2px solid #ffe9a888;border-radius:18px;padding:16px 30px;font-size:17px;color:var(--cream);margin:18px 6px 0}
+.diffRow{margin-top:14px;color:#e9f2df;font-size:13px}
+.diffRow button{background:#0a2a20;border:2px solid #ffffff3a;color:#e9f2df;border-radius:99px;padding:7px 18px;margin:0 4px;font-weight:bold}
+.diffRow button.on{border-color:var(--gold);color:#ffd873;background:#3a2c08}
+.howto{max-width:760px;margin:16px auto 0;background:#0a2a20d9;border:2px solid var(--gold);border-radius:16px;color:#e9f2df;text-align:left;padding:16px 24px;font-size:15px;line-height:1.65}
+.howto b{color:#ffd873}
+.endStats{display:flex;gap:14px;justify-content:center;margin:22px 0 4px}
+.stat{background:#0a2a20cc;border:2px solid var(--gold);border-radius:15px;padding:13px 26px;color:var(--cream)}
+.stat b{font-size:34px;color:#ffd873;display:block}.stat span{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="petals" width="1280" height="720"></canvas>
+
+<div id="topbar">
+  <div class="portrait" id="keeperPortrait"><div class="face keeper">🌿</div>
+    <div class="who"><b>The Keeper</b><span>Opponent · Glasshouse</span></div>
+    <div class="life"><b id="keeperLife">20</b><span>Life</span></div>
+    <div class="armor" id="keeperArmor"></div>
+  </div>
+  <div id="oppHand" title="The Keeper's hand"></div>
+  <div id="tell"><b>👁 THE KEEPER'S TELL</b><p id="tellText">Watch the Keeper's hands…</p></div>
+</div>
+
+<div id="board"></div>
+
+<div id="bottom">
+  <div id="playerPanel">
+    <div class="portrait" id="playerPortrait"><div class="face">🌻</div>
+      <div class="who"><b>You, the Gardener</b><span>Deck <span id="deckCount">19</span> · Turn <span id="turnCount">1</span></span></div>
+      <div class="life"><b id="playerLife">20</b><span>Life</span></div>
+      <div class="armor" id="playerArmor"></div>
+    </div>
+    <div id="log"></div>
+  </div>
+  <div id="hand"></div>
+  <div id="controls">
+    <div id="sap"><span>SAP · ENERGY</span><b id="sapNum">3/3</b><div class="drops" id="sapDrops">💧💧💧</div></div>
+    <div id="bloom">🌸 <b>Bloom chain:</b> your 2nd card of the same suit this turn costs <b>1 less</b>.</div>
+    <button id="endTurn">End Turn ⏎</button>
+    <div id="hint">Click a card, then a glowing lane or target.<br>Keys 1–6 pick a card · E ends turn · M sound</div>
+  </div>
+</div>
+
+<div id="banner"></div>
+
+<div class="overlay" id="titleScreen"><div class="panel">
+  <div class="kicker">A CARD DUEL IN THE OLD GLASSHOUSE</div>
+  <h1 class="title">Glasshouse<br><em>Gambit</em></h1>
+  <p class="tagline">Out-grow <b>The Keeper</b> across three sunbeds. Play creatures, chain matching suits for a Bloom discount, read the Keeper's tell — and mind the bluff.</p>
+  <div class="suitsRow" id="suitsRow"></div>
+  <button class="bigBtn" id="startBtn">▶ Start the Duel</button>
+  <button class="ghostBtn" id="howBtn">How to play</button>
+  <div class="diffRow">Keeper strength:
+    <button data-diff="sprout">🌱 Sprout</button><button data-diff="keeper" class="on">🌿 Keeper</button><button data-diff="thorn">🌵 Thorn</button>
+  </div>
+  <div class="howto hidden" id="howto">
+    <b>One-line tutorial:</b> click a card, then a glowing lane — your creature fights the creature opposite it, or bites the Keeper if that lane is empty.<br>
+    • Creatures rest the turn they are planted, unless they have <b>Swift</b>. Click a glowing creature, then its target, to attack.<br>
+    • <b>Bloom chain:</b> the second card of the same suit each turn costs 1 Sap less. Suits are labelled SUN ☀ / RAIN ☂ / ROOT ❧ / BEE ⬢ — shape <i>and</i> word, never colour alone.<br>
+    • <b>The tell:</b> each turn the Keeper leans toward a suit. It is honest 85% (Sprout), 70% (Keeper) or 55% (Thorn) of the time — randomized every turn. Counterplay: hold the told suit, bait an empty lane, or play cheap to read the bluff; the log reveals honest-or-bluff after each Keeper turn.<br>
+    • Reduce the Keeper from 20 Life to 0 before your own garden falls. Keys: 1–6 cards, E end turn, M mute.
+  </div>
+</div></div>
+
+<div class="overlay hidden" id="endScreen"><div class="panel">
+  <div class="kicker" id="endKicker">THE DUEL IS DONE</div>
+  <h1 class="title" id="endTitle">You Win!</h1>
+  <p class="tagline" id="endText"></p>
+  <div class="endStats">
+    <div class="stat"><b id="stTurns">0</b><span>Turns</span></div>
+    <div class="stat"><b id="stCards">0</b><span>Cards played</span></div>
+    <div class="stat"><b id="stDamage">0</b><span>Damage dealt</span></div>
+    <div class="stat"><b id="stScore">0</b><span>Score</span></div>
+  </div>
+  <button class="bigBtn" id="againBtn">↻ Play Again</button>
+  <button class="ghostBtn" id="menuBtn">Title Screen</button>
+</div></div>
+
+</div></div>
+<script>
+"use strict";
+/* Glasshouse Gambit — an original card duel. No libraries, no network. */
+const $=id=>document.getElementById(id);
+const SUITS={
+ sun:{label:"SUN",icon:"☀",color:"#e8871e",soft:"#f6c177",blurb:"Hard hitters and first light. Burns bright, blooms fast."},
+ rain:{label:"RAIN",icon:"☂",color:"#2477a8",soft:"#9fd8ff",blurb:"Draw, heal and wash the opposite sunbed clean."},
+ root:{label:"ROOT",icon:"❧",color:"#4d7c3a",soft:"#a8d08d",blurb:"Armour, thorns and things that refuse to fall over."},
+ bee:{label:"BEE",icon:"⬢",color:"#c49a12",soft:"#f2d06b",blurb:"Swift stings. Attacks the turn it is played."}};
+/* kind: creature | spell ; fx keys handled in castSpell / onPlay */
+const POOL=[
+ {id:"marigold",name:"Dawn Marigold",suit:"sun",cost:1,kind:"creature",atk:2,hp:1,art:"🌼",text:"A small sunrise with teeth."},
+ {id:"fox",name:"Solar Fox",suit:"sun",cost:3,kind:"creature",atk:4,hp:3,art:"🦊",text:"It naps in sunbeams and bites in them too."},
+ {id:"giant",name:"Sunspire Giant",suit:"sun",cost:5,kind:"creature",atk:6,hp:6,art:"🌻",text:"The glasshouse roof was raised for him. Twice."},
+ {id:"firstlight",name:"First Light",suit:"sun",cost:2,kind:"spell",art:"🌅",text:"Heal yourself 4. Draw a card.",fx:"healDraw"},
+ {id:"flare",name:"Solar Flare",suit:"sun",cost:3,kind:"spell",art:"☀️",text:"Deal 4 damage to any creature or the Keeper.",fx:"damage",n:4,target:"anyEnemy"},
+ {id:"sprite",name:"Puddle Sprite",suit:"rain",cost:1,kind:"creature",atk:1,hp:3,art:"💧",text:"Mostly puddle. Entirely smug."},
+ {id:"heron",name:"Rain Heron",suit:"rain",cost:3,kind:"creature",atk:3,hp:4,art:"🦢",text:"<b>Bloom:</b> draw a card when played.",bloom:"draw"},
+ {id:"frog",name:"Monsoon Frog",suit:"rain",cost:4,kind:"creature",atk:5,hp:4,art:"🐸",text:"It croaks in thunderclaps."},
+ {id:"gentlerain",name:"Gentle Rain",suit:"rain",cost:2,kind:"spell",art:"🌧️",text:"Heal your creatures 2. Draw a card.",fx:"rainHeal"},
+ {id:"downpour",name:"Downpour",suit:"rain",cost:4,kind:"spell",art:"⛈️",text:"Deal 2 damage to every Keeper creature.",fx:"downpour"},
+ {id:"mossback",name:"Mossback",suit:"root",cost:2,kind:"creature",atk:1,hp:5,art:"🐢",text:"<b>Bloom:</b> gain 2 Armour when played.",bloom:"armor2"},
+ {id:"briarwolf",name:"Briar Wolf",suit:"root",cost:3,kind:"creature",atk:4,hp:2,art:"🐺",text:"<b>Thorns 1:</b> attackers take 1 back.",thorns:1},
+ {id:"fig",name:"Ancient Fig",suit:"root",cost:6,kind:"creature",atk:5,hp:9,art:"🌳",text:"<b>Bloom:</b> gain 3 Armour when played.",bloom:"armor3"},
+ {id:"rootwall",name:"Rootwall",suit:"root",cost:2,kind:"spell",art:"🧱",text:"Gain 5 Armour. Draw a card.",fx:"rootwall"},
+ {id:"snare",name:"Thorn Snare",suit:"root",cost:2,kind:"spell",art:"🌵",text:"Deal 3 damage to a Keeper creature.",fx:"damage",n:3,target:"enemyCreature"},
+ {id:"scout",name:"Honey Scout",suit:"bee",cost:1,kind:"creature",atk:2,hp:1,art:"🐝",text:"<b>Swift:</b> attacks the turn it is played.",swift:true},
+ {id:"hiveknight",name:"Hive Knight",suit:"bee",cost:3,kind:"creature",atk:3,hp:3,art:"🍯",text:"<b>Swift.</b> Polite. Punctual. Pointy.",swift:true},
+ {id:"herald",name:"Queen's Herald",suit:"bee",cost:4,kind:"creature",atk:3,hp:5,art:"👑",text:"<b>Bloom:</b> your other creatures get +1/+1.",bloom:"buff"},
+ {id:"pollen",name:"Pollen Burst",suit:"bee",cost:2,kind:"spell",art:"✨",text:"Your creatures get +1/+1.",fx:"pollen"},
+ {id:"sting",name:"One Good Sting",suit:"bee",cost:1,kind:"spell",art:"📌",text:"Deal 2 damage to any creature or the Keeper.",fx:"damage",n:2,target:"anyEnemy"}];
+const byId=id=>POOL.find(c=>c.id===id);
+/* seeded rng so ?seed= and screenshots are reproducible */
+let seed=1;const params=new URLSearchParams(location.search);
+function reseed(n){seed=(n>>>0)||1}
+function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildDeck(){const d=[];for(const c of POOL){d.push(c.id);if(c.cost<=3)d.push(c.id)}return shuffle(d)}
+let uid=0;
+function makeCreature(card,owner){return{uid:++uid,card:card.id,name:card.name,suit:card.suit,art:card.art,atk:card.atk,hp:card.hp,maxHp:card.hp,owner,ready:!!card.swift,thorns:card.thorns||0,kw:card.swift?"Swift":card.thorns?"Thorns 1":card.bloom?"Bloom":""}}
+const DIFF={sprout:{life:16,sap:0,honest:0.85,label:"Sprout"},keeper:{life:20,sap:0,honest:0.7,label:"Keeper"},thorn:{life:24,sap:1,honest:0.55,label:"Thorn"}};
+let G=null,diff="keeper",muted=false,audio=null;
+function newGame(){
+ reseed(parseInt(params.get("seed")||"0",10)||Math.floor(Math.random()*1e9));
+ G={turn:1,phase:"player",selectedCard:-1,selectedCreature:null,
+  player:{life:20,armor:0,deck:buildDeck(),hand:[],board:[null,null,null],sap:3,sapMax:3},
+  keeper:{life:DIFF[diff].life,armor:0,deck:buildDeck(),hand:[],board:[null,null,null],sap:3,sapMax:3},
+  suitsPlayed:{},bloomUsed:false,tell:null,log:[],stats:{cards:0,damage:0},over:false};
+ for(let i=0;i<5;i++){draw(G.player);draw(G.keeper)}
+ rollTell();log("Counter the tell: <b>hold the told suit, bait an empty lane, or play cheap</b> to read the bluff.");log("The duel begins. <b>Click a card, then a glowing lane.</b>");
+}
+function draw(p){if(p.deck.length===0){p.life-=1;log("An empty deck bites for 1.");checkEnd();return}
+ if(p.hand.length>=7){p.deck.pop();return} p.hand.push(p.deck.pop())}
+function log(html){G.log.unshift(html);G.log=G.log.slice(0,6)}
+function rollTell(){
+ const suits=Object.keys(SUITS);
+ const counts={};for(const id of G.keeper.hand)counts[byId(id).suit]=(counts[byId(id).suit]||0)+1;
+ let honest=suits[0],best=-1;for(const s of suits)if((counts[s]||0)>best){best=counts[s]||0;honest=s}
+ const truthful=rnd()<DIFF[diff].honest;
+ let shown=honest;
+ if(!truthful){const others=suits.filter(s=>s!==honest);shown=others[Math.floor(rnd()*others.length)]}
+ G.tell={suit:shown,truthful};
+}
+function cardCost(card){
+ let c=card.cost;
+ if(!G.bloomUsed&&(G.suitsPlayed[card.suit]||0)>=1)c=Math.max(0,c-1);
+ return c;
+}
+function banner(text,ms){const b=$("banner");b.innerHTML=text;b.classList.add("show");
+ clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove("show"),ms||1300)}
+function floater(anchorEl,text,cls){if(!anchorEl)return;const st=$("stage").getBoundingClientRect(),r=anchorEl.getBoundingClientRect(),scale=st.width/1280;
+ const f=document.createElement("div");f.className="floater "+(cls||"");f.textContent=text;
+ f.style.left=((r.left-st.left)/scale+r.width/scale/2-16)+"px";f.style.top=((r.top-st.top)/scale+6)+"px";
+ $("stage").appendChild(f);setTimeout(()=>f.remove(),1150)}
+function tone(freq,dur,type,vol){if(muted)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+ const o=audio.createOscillator(),g=audio.createGain();o.type=type||"sine";o.frequency.value=freq;
+ g.gain.setValueAtTime(vol||0.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+(dur||0.18));
+ o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+(dur||0.18))}catch(e){}}
+const sfx={play:()=>{tone(523,.16,"triangle");setTimeout(()=>tone(784,.2,"triangle"),70)},
+ hit:()=>tone(140,.22,"sawtooth",.07),heal:()=>{tone(659,.2,"sine");setTimeout(()=>tone(988,.26,"sine"),90)},
+ win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.32,"triangle",.09),i*140)),
+ lose:()=>[392,330,262,196].forEach((f,i)=>setTimeout(()=>tone(f,.34,"triangle",.09),i*160))};
+/* ---------- combat ---------- */
+function damageHero(p,n,anchor){const blocked=Math.min(p.armor,n);p.armor-=blocked;const rest=n-blocked;p.life-=rest;
+ if(p===G.keeper)G.stats.damage+=rest;floater(anchor,"-"+n);sfx.hit();checkEnd();return rest}
+function damageCreature(c,n){c.hp-=n;if(c.hp<=0){const owner=c.owner==="player"?G.player:G.keeper;
+ const lane=owner.board.indexOf(c);if(lane>=0)owner.board[lane]=null;log("<b>"+c.name+"</b> wilts away.")}}
+function attack(creature,lane){
+ const foe=creature.owner==="player"?G.keeper:G.player;
+ const mine=creature.owner==="player"?G.player:G.keeper;
+ const defender=foe.board[lane];
+ creature.ready=false;
+ if(defender){log("<b>"+creature.name+"</b> ("+creature.atk+") strikes <b>"+defender.name+"</b> ("+defender.atk+"/"+defender.hp+").");
+  const back=defender.atk+(defender.thorns||0);damageCreature(defender,creature.atk);damageCreature(creature,back);sfx.hit();
+ }else{log("<b>"+creature.name+"</b> bites the "+(foe===G.keeper?"Keeper":"Gardener")+" for <b>"+creature.atk+"</b>!");
+  damageHero(foe,creature.atk,foe===G.keeper?$("keeperPortrait"):$("playerPortrait"))}
+ checkEnd();render();
+}
+function onPlayBloom(card,owner){
+ if(!card.bloom)return;
+ if(card.bloom==="draw"){draw(owner);log("<b>"+card.name+"</b> blooms: draw a card.")}
+ if(card.bloom==="armor2"){owner.armor+=2;log("<b>"+card.name+"</b> blooms: +2 Armour.")}
+ if(card.bloom==="armor3"){owner.armor+=3;log("<b>"+card.name+"</b> blooms: +3 Armour.")}
+ if(card.bloom==="buff"){for(const c of owner.board)if(c&&c.card!==card.id){c.atk+=1;c.hp+=1;c.maxHp+=1}
+  log("<b>"+card.name+"</b> blooms: the garden grows +1/+1.")}
+}
+function castSpell(card,owner,target){
+ const foe=owner===G.player?G.keeper:G.player;
+ if(card.fx==="healDraw"){owner.life=Math.min(24,owner.life+4);draw(owner);sfx.heal();log("<b>First Light</b>: heal 4, draw a card.")}
+ else if(card.fx==="rainHeal"){for(const c of owner.board)if(c)c.hp=Math.min(c.maxHp,c.hp+2);draw(owner);sfx.heal();log("<b>Gentle Rain</b> soothes the sunbeds.")}
+ else if(card.fx==="downpour"){for(const c of[...foe.board])if(c)damageCreature(c,2);sfx.hit();log("<b>Downpour</b> flattens the far sunbeds for 2.")}
+ else if(card.fx==="rootwall"){owner.armor+=5;draw(owner);sfx.heal();log("<b>Rootwall</b>: +5 Armour, draw a card.")}
+ else if(card.fx==="pollen"){for(const c of owner.board)if(c){c.atk+=1;c.hp+=1;c.maxHp+=1}sfx.heal();log("<b>Pollen Burst</b>: your creatures grow +1/+1.")}
+ else if(card.fx==="damage"){
+   if(target&&target.creature){log("<b>"+card.name+"</b> hits <b>"+target.creature.name+"</b> for "+card.n+".");damageCreature(target.creature,card.n);sfx.hit()}
+   else{log("<b>"+card.name+"</b> hits the "+(foe===G.keeper?"Keeper":"Gardener")+" for "+card.n+".");
+     damageHero(foe,card.n,foe===G.keeper?$("keeperPortrait"):$("playerPortrait"))}}
+ checkEnd();
+}
+function payAndRemove(owner,handIdx,card){
+ const cost=owner===G.player?cardCost(card):card.cost;
+ if(owner===G.player&&(G.suitsPlayed[card.suit]||0)>=1&&!G.bloomUsed&&cost<card.cost){G.bloomUsed=true;log("🌸 <b>Bloom chain!</b> "+card.name+" costs 1 less.")}
+ owner.sap-=cost;owner.hand.splice(handIdx,1);
+ if(owner===G.player){G.suitsPlayed[card.suit]=(G.suitsPlayed[card.suit]||0)+1;G.stats.cards++}else{(G.keeperPlayed=G.keeperPlayed||[]).push(card.suit)}
+}
+function playCreature(owner,handIdx,lane){
+ const card=byId(owner.hand[handIdx]);payAndRemove(owner,handIdx,card);
+ const c=makeCreature(card,owner===G.player?"player":"keeper");owner.board[lane]=c;
+ log((owner===G.player?"You plant":"Keeper plants")+" <b>"+card.name+"</b> ("+card.atk+"/"+card.hp+") in lane "+(lane+1)+".");
+ sfx.play();onPlayBloom(card,owner);render();
+}
+function playSpell(owner,handIdx,target){
+ const card=byId(owner.hand[handIdx]);payAndRemove(owner,handIdx,card);sfx.play();castSpell(card,owner,target);render();
+}
+function checkEnd(){
+ if(!G||G.over)return;
+ if(G.keeper.life<=0||G.player.life<=0){G.over=true;const won=G.keeper.life<=0;
+  setTimeout(()=>showEnd(won),650)}
+}
+function showEnd(won){
+ $("endKicker").textContent=won?"THE GLASSHOUSE IS YOURS":"THE KEEPER KEEPS THE KEYS";
+ $("endTitle").innerHTML=won?"You <em>Win!</em> 🌻":"You Lose 🌧️";
+ $("endText").textContent=won?"Sunlight pours through the panes. Every sunbed blooms at once, and the Keeper finally smiles."
+  :"The panes fog over and the Keeper sweeps your petals into a neat, smug pile. Shuffle up and gambit again.";
+ $("stTurns").textContent=G.turn;$("stCards").textContent=G.stats.cards;$("stDamage").textContent=G.stats.damage;
+ $("stScore").textContent=Math.max(0,(won?1000:250)+G.stats.damage*25+G.player.life*15-G.turn*10);
+ $("endScreen").classList.remove("hidden");won?sfx.win():sfx.lose();
+}
+/* ---------- keeper AI ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function keeperTurn(){
+ if(G.over)return;G.phase="keeper";G.selectedCard=-1;G.selectedCreature=null;render();
+ banner("🌿 The Keeper's Turn",900);await wait(950);
+ const K=G.keeper,P=G.player;G.keeperPlayed=[];const tellShown=G.tell;
+ K.sapMax=Math.min(6,2+G.turn+DIFF[diff].sap);K.sap=K.sapMax;draw(K);
+ for(const c of K.board)if(c)c.ready=true;
+ /* play cards: prefer the told suit when honest, block strong lanes, keep it readable */
+ let guard=0;
+ while(guard++<8&&!G.over){
+   const playable=K.hand.map((id,i)=>({card:byId(id),i})).filter(x=>x.card.cost<=K.sap);
+   if(!playable.length)break;
+   playable.sort((a,b)=>{
+     const score=x=>x.card.cost*2+(x.card.kind==="creature"?x.card.atk+x.card.hp:3)
+       +(G.tell.truthful&&x.card.suit===G.tell.suit?2.5:0)+(x.card.swift?1:0);
+     return score(b)-score(a)});
+   const pick=playable[0],card=pick.card;
+   if(card.kind==="creature"){
+     const empty=[0,1,2].filter(l=>!K.board[l]);if(!empty.length)break;
+     empty.sort((a,b)=>((P.board[b]?P.board[b].atk:0)-(P.board[a]?P.board[a].atk:0)));
+     playCreature(K,pick.i,empty[0]);await wait(620);
+   }else{
+     if(card.fx==="damage"){
+       const targets=P.board.filter(Boolean).sort((a,b)=>b.atk-a.atk);
+       if(targets.length&&targets[0].hp<=card.n)playSpell(K,pick.i,{creature:targets[0]});
+       else if(P.life<=card.n||!targets.length)playSpell(K,pick.i,null);
+       else break;
+     }else if(card.fx==="downpour"&&P.board.filter(Boolean).length<2)break;
+     else if(card.fx==="pollen"&&!K.board.some(Boolean))break;
+     else playSpell(K,pick.i,null);
+     await wait(620);
+   }
+ }
+ for(let lane=0;lane<3;lane++){const c=K.board[lane];if(c&&c.ready&&!G.over){attack(c,lane);await wait(560)}}
+ if(G.over)return;
+ G.turn++;G.phase="player";G.suitsPlayed={};G.bloomUsed=false;
+ P.sapMax=Math.min(6,2+G.turn);P.sap=P.sapMax;draw(P);
+ for(const c of P.board)if(c)c.ready=true;
+ log("👁 Tell reveal: leaned <b>"+SUITS[tellShown.suit].label+"</b>, played <b>"+(G.keeperPlayed.length?[...new Set(G.keeperPlayed)].map(x=>SUITS[x].label).join("/"):"nothing")+"</b> — "+(tellShown.truthful?"<b>honest</b>":"<b>bluff!</b>"));rollTell();banner("🌻 Your Turn "+G.turn,900);log("Turn "+G.turn+". Sap refills to <b>"+P.sapMax+"</b>.");
+ render();
+}
+/* ---------- rendering ---------- */
+function suitTag(suit){const s=SUITS[suit];return '<span class="suitTag suit-'+suit+'">'+s.icon+" "+s.label+"</span>"}
+function creatureHTML(c,lane){
+ const sel=G.selectedCreature===c?" selected":"";
+ const ready=c.owner==="player"&&c.ready&&G.phase==="player"?" ready":"";
+ let targetable="";
+ if(G.phase==="player"&&G.selectedCard>=0){const card=byId(G.player.hand[G.selectedCard]);
+   if(card&&card.kind==="spell"&&c.owner==="keeper")targetable=" targetable"}
+ if(G.phase==="player"&&G.selectedCreature){const myLane=G.player.board.indexOf(G.selectedCreature);
+   if(c.owner==="keeper"&&lane===myLane)targetable=" targetable"}
+ return '<div class="creature '+c.owner+sel+ready+targetable+'" data-lane="'+lane+'" data-owner="'+c.owner+'" style="--sc:'+SUITS[c.suit].color+'">'
+  +'<div class="art">'+c.art+'</div><h4>'+c.name+'</h4><div class="kw">'+suitTag(c.suit)+(c.kw?" · "+c.kw:"")+'</div>'
+  +'<div class="stats"><div class="atk" title="Attack">'+c.atk+'</div><div class="hp'+(c.hp<c.maxHp?" hurt":"")+'" title="Health">'+c.hp+'</div></div></div>';
+}
+function slotHTML(owner,lane){
+ let targetable="",label=owner==="keeper"?"Keeper's sunbed":"Empty sunbed";
+ if(G.phase==="player"&&owner==="player"&&G.selectedCard>=0){
+   const card=byId(G.player.hand[G.selectedCard]);
+   if(card&&card.kind==="creature"&&!G.player.board[lane]){targetable=" targetable";label="🌱 Plant here"}}
+ return '<div class="slot'+targetable+'" data-lane="'+lane+'" data-owner="'+owner+'">'+label+"</div>";
+}
+function render(){
+ if(!G)return;
+ $("keeperLife").textContent=Math.max(0,G.keeper.life);$("playerLife").textContent=Math.max(0,G.player.life);
+ $("keeperArmor").textContent=G.keeper.armor?"🛡 "+G.keeper.armor:"";
+ $("playerArmor").textContent=G.player.armor?"🛡 "+G.player.armor:"";
+ $("deckCount").textContent=G.player.deck.length;$("turnCount").textContent=G.turn;
+ $("sapNum").textContent=G.player.sap+"/"+G.player.sapMax;
+ $("sapDrops").textContent="💧".repeat(G.player.sap)+"·".repeat(Math.max(0,G.player.sapMax-G.player.sap));
+ $("endTurn").disabled=G.phase!=="player"||G.over;
+ const t=SUITS[G.tell.suit];
+ $("tellText").innerHTML='The Keeper leans <span class="suitTag suit-'+G.tell.suit+'">'+t.icon+" "+t.label+'</span> — honest '+Math.round(DIFF[diff].honest*100)+'%, bluff '+Math.round((1-DIFF[diff].honest)*100)+'%.';
+ $("oppHand").innerHTML=G.keeper.hand.map((_,i)=>'<div class="cardback" style="--r:'+((i-(G.keeper.hand.length-1)/2)*5)+'deg">❧</div>').join("");
+ const laneNames=["☀ WEST SUNBED","🌿 CENTRE SUNBED","☂ EAST SUNBED"];
+ $("board").innerHTML=[0,1,2].map(lane=>'<div class="lane" data-lane="'+laneNames[lane]+'">'
+   +(G.keeper.board[lane]?creatureHTML(G.keeper.board[lane],lane):slotHTML("keeper",lane))
+   +'<div class="vs">vs</div>'
+   +(G.player.board[lane]?creatureHTML(G.player.board[lane],lane):slotHTML("player",lane))+"</div>").join("");
+ const n=G.player.hand.length;
+ $("hand").innerHTML=G.player.hand.map((id,i)=>{const card=byId(id),cost=cardCost(card),s=SUITS[card.suit];
+   const rot=(i-(n-1)/2)*3.2,y=Math.abs(i-(n-1)/2)*7;
+   return '<div class="card'+(i===G.selectedCard?" selected":"")+(cost>G.player.sap?" unaffordable":"")+'" data-hand="'+i+'" style="--sc:'+s.color+";--sc2:"+s.soft+";--r:"+rot+"deg;--y:"+y+'px">'
+    +'<div class="cost" title="Sap cost">'+cost+"</div>"+'<div class="key">'+(i+1)+"</div>"
+    +(cost<card.cost?'<div style="position:absolute;top:34px;left:-8px;background:#b3402e;color:#fff;font-weight:bold;font-size:10.5px;padding:2px 8px;border-radius:99px;border:2px solid #fff;box-shadow:0 3px 8px #0008;z-index:2">🌸 BLOOM −1</div>':"")
+    +'<div class="art">'+card.art+"</div><h3>"+card.name+"</h3>"
+    +'<div class="text">'+card.text+"</div>"
+    +'<div class="foot">'+suitTag(card.suit)+(card.kind==="creature"
+      ?'<span class="pips"><span class="a">⚔ '+card.atk+'</span> · <span class="h">♥ '+card.hp+"</span></span>"
+      :'<span class="pips">✦ spell</span>')+"</div></div>"}).join("");
+ $("log").innerHTML=G.log.map(l=>"• "+l).join("<br>");
+ const bloom=$("bloom");
+ if(G.bloomUsed)bloom.innerHTML="🌸 <b>Bloom chain used</b> this turn. Lovely.";
+ else{const played=Object.keys(G.suitsPlayed).filter(s=>G.suitsPlayed[s]>=1);
+  bloom.innerHTML=played.length?"🌸 Play another <b>"+played.map(s=>SUITS[s].label).join(" / ")+"</b> card: it costs <b>1 less</b>."
+   :"🌸 <b>Bloom chain:</b> your 2nd card of the same suit this turn costs <b>1 less</b>."}
+ bindBoard();
+}
+function bindBoard(){
+ document.querySelectorAll("#hand .card").forEach(el=>el.onclick=()=>pickCard(+el.dataset.hand));
+ document.querySelectorAll("#board .slot").forEach(el=>el.onclick=()=>clickSlot(el.dataset.owner,+el.dataset.lane));
+ document.querySelectorAll("#board .creature").forEach(el=>el.onclick=()=>clickCreature(el.dataset.owner,+el.dataset.lane));
+}
+function pickCard(i){
+ if(G.phase!=="player"||G.over||i<0||i>=G.player.hand.length)return;
+ const card=byId(G.player.hand[i]);
+ if(cardCost(card)>G.player.sap){banner("Not enough Sap 💧",800);tone(220,.15,"square",.05);return}
+ G.selectedCreature=null;
+ if(G.selectedCard===i){ /* second click casts a self spell */
+   if(card.kind==="spell"&&!card.target){G.selectedCard=-1;playSpell(G.player,i,null);return}
+   G.selectedCard=-1;
+ }else G.selectedCard=i;
+ tone(880,.07,"sine",.04);render();
+}
+function clickSlot(owner,lane){
+ if(G.phase!=="player"||G.over)return;
+ if(owner==="player"&&G.selectedCard>=0){const card=byId(G.player.hand[G.selectedCard]);
+   if(card.kind==="creature"&&!G.player.board[lane]){const i=G.selectedCard;G.selectedCard=-1;playCreature(G.player,i,lane);return}}
+ if(owner==="keeper"&&G.selectedCreature){const myLane=G.player.board.indexOf(G.selectedCreature);
+   if(lane===myLane){const c=G.selectedCreature;G.selectedCreature=null;attack(c,lane);return}}
+ if(owner==="keeper"&&G.selectedCard>=0){const card=byId(G.player.hand[G.selectedCard]);
+   if(card.kind==="spell"&&card.target==="anyEnemy"){const i=G.selectedCard;G.selectedCard=-1;playSpell(G.player,i,null);return}}
+}
+function clickCreature(owner,lane){
+ if(G.phase!=="player"||G.over)return;
+ const c=(owner==="player"?G.player:G.keeper).board[lane];if(!c)return;
+ if(owner==="player"){
+   if(c.ready){G.selectedCard=-1;G.selectedCreature=G.selectedCreature===c?null:c;tone(880,.07,"sine",.04);render()}
+   else banner(c.name+" is still rooting 🌱",900);
+   return;
+ }
+ if(G.selectedCard>=0){const card=byId(G.player.hand[G.selectedCard]);
+   if(card.kind==="spell"&&card.target){const i=G.selectedCard;G.selectedCard=-1;playSpell(G.player,i,{creature:c});return}}
+ if(G.selectedCreature){const myLane=G.player.board.indexOf(G.selectedCreature);
+   if(lane===myLane){const a=G.selectedCreature;G.selectedCreature=null;attack(a,lane);return}
+   banner("It can only fight the sunbed opposite it",1000)}
+}
+$("keeperPortrait").onclick=()=>{
+ if(!G||G.phase!=="player"||G.selectedCard<0)return;
+ const card=byId(G.player.hand[G.selectedCard]);
+ if(card.kind==="spell"&&card.target==="anyEnemy"){const i=G.selectedCard;G.selectedCard=-1;playSpell(G.player,i,null)}
+};
+$("playerPortrait").onclick=()=>{
+ if(!G||G.phase!=="player"||G.selectedCard<0)return;
+ const card=byId(G.player.hand[G.selectedCard]);
+ if(card.kind==="spell"&&!card.target){const i=G.selectedCard;G.selectedCard=-1;playSpell(G.player,i,null)}
+};
+$("endTurn").onclick=()=>{if(G&&G.phase==="player"&&!G.over)keeperTurn()};
+document.addEventListener("keydown",e=>{
+ if(e.key==="m"||e.key==="M"){muted=!muted;banner(muted?"🔇 Sound off":"🔊 Sound on",700);return}
+ if(!$("titleScreen").classList.contains("hidden")){if(e.key==="Enter")startGame();return}
+ if(!G||G.over){if(e.key==="Enter"&&G&&G.over){$("endScreen").classList.add("hidden");startGame()}return}
+ if(e.key>="1"&&e.key<="6")pickCard(+e.key-1);
+ if(e.key==="e"||e.key==="E"||e.key==="Enter")$("endTurn").click();
+ if(e.key==="Escape"){G.selectedCard=-1;G.selectedCreature=null;render()}
+});
+function startGame(){
+ $("titleScreen").classList.add("hidden");$("endScreen").classList.add("hidden");
+ newGame();render();banner("🌻 Your Turn 1",1100);sfx.play();
+}
+$("startBtn").onclick=startGame;
+$("againBtn").onclick=startGame;
+$("menuBtn").onclick=()=>{$("endScreen").classList.add("hidden");$("titleScreen").classList.remove("hidden")};
+$("howBtn").onclick=()=>$("howto").classList.toggle("hidden");
+document.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{
+ diff=b.dataset.diff;document.querySelectorAll("[data-diff]").forEach(x=>x.classList.toggle("on",x===b));tone(700,.08,"sine",.04)});
+$("suitsRow").innerHTML=Object.entries(SUITS).map(([k,s],i)=>
+ '<div class="suitCard" style="--sc:'+s.color+";--r:"+((i-1.5)*2.4)+'deg"><div class="art">'+s.icon+'</div><h3>'+s.label+'</h3><p>'+s.blurb+"</p></div>").join("");
+/* falling petals */
+(function(){const cv=$("petals"),ctx=cv.getContext("2d");const ps=[];
+ for(let i=0;i<46;i++)ps.push({x:Math.random()*1280,y:Math.random()*720,r:2+Math.random()*4,v:.25+Math.random()*.6,ph:Math.random()*6.28});
+ (function tick(t){ctx.clearRect(0,0,1280,720);for(const p of ps){p.y+=p.v;p.x+=Math.sin(t/900+p.ph)*.35;
+   if(p.y>730){p.y=-8;p.x=Math.random()*1280}
+   ctx.fillStyle="rgba(255,233,168,.5)";ctx.beginPath();ctx.ellipse(p.x,p.y,p.r,p.r*.55,p.ph+t/1400,0,6.29);ctx.fill()}
+  requestAnimationFrame(tick)})(0)})();
+/* fit stage to window */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);$("stage").style.transform="scale("+s+")"}
+addEventListener("resize",fit);fit();
+/* screenshot / demo states: ?shot=title|battle|win|loss&seed=7 — real game state, rendered by the game itself */
+function demoState(kind){
+ newGame();
+ const put=(owner,id,lane,ready)=>{const c=makeCreature(byId(id),owner);c.ready=ready;
+   (owner==="player"?G.player:G.keeper).board[lane]=c;return c};
+ G.turn=5;G.player.life=kind==="loss"?0:14;G.player.armor=3;G.keeper.life=kind==="win"?0:11;G.keeper.armor=2;
+ G.player.sap=4;G.player.sapMax=6;G.suitsPlayed={bee:1};
+ put("keeper","fox",0,false);put("keeper","mossback",1,false);put("keeper","hiveknight",2,false);
+ const heron=put("player","heron",0,true);heron.hp=3;
+ put("player","briarwolf",1,true);put("player","scout",2,true);
+ G.player.hand=["giant","sting","gentlerain","herald","marigold"];
+ G.keeper.hand=["flare","sprite","fig","pollen"];
+ G.tell={suit:"sun",truthful:true};
+ G.stats={cards:9,damage:kind==="win"?20:9};
+ log("🌸 <b>Bloom chain!</b> A second BEE card costs 1 less.");
+ log("<b>Rain Heron</b> blooms: draw a card.");
+ log("👁 Tell reveal: leaned <b>SUN</b>, played <b>SUN/BEE</b> — <b>honest</b>.");
+ G.selectedCard=kind==="battle"?1:-1;
+ render();
+ if(kind==="win"||kind==="loss"){G.over=true;showEnd(kind==="win")}
+}
+const shot=params.get("shot");
+if(shot==="battle"||shot==="win"||shot==="loss"){$("titleScreen").classList.add("hidden");demoState(shot)}
+else{newGame();render()}
+</script>
+</body>
+</html>
